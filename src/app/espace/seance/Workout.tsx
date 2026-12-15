@@ -6,6 +6,7 @@ import { Confirm } from "@/components/ui/Confirm";
 import type { Exercise, LoggedSet, ProgramItem } from "@/lib/types";
 import { finishWorkout } from "../actions";
 import s from "./workout.module.css";
+import { Ico } from "@/components/Ico";
 
 interface Props {
   userId: string;
@@ -92,15 +93,15 @@ export function Workout({ userId, programId, dayIndex, dayName, items }: Props) 
               <b>{si + 1}</b>
               <input inputMode="decimal" value={x.kg} aria-label={`Charge série ${si + 1}`} onChange={(e) => edit((d) => { d.sets[d.i][si].kg = e.target.value; })} />
               <input inputMode="numeric" value={x.reps} aria-label={`Répétitions série ${si + 1}`} onChange={(e) => edit((d) => { d.sets[d.i][si].reps = e.target.value; })} />
-              <button className={s.ck} onClick={() => toggle(si)} aria-pressed={x.done} aria-label={`Valider la série ${si + 1}`}>✓</button>
+              <button className={s.ck} onClick={() => toggle(si)} aria-pressed={x.done} aria-label={`Valider la série ${si + 1}`}><Ico name="check" /></button>
             </div>
           ))}
         </div>
         {error && <p className="err" role="alert">{error}</p>}
         <div className="row between">
-          <button className="btn g" disabled={w.i === 0} onClick={() => edit((d) => { d.i--; })}>← Précédent</button>
+          <button className="btn g" disabled={w.i === 0} onClick={() => edit((d) => { d.i--; })}><Ico name="back" />Précédent</button>
           {w.i < items.length - 1
-            ? <button className="btn" onClick={() => edit((d) => { d.i++; })}>Exercice suivant →</button>
+            ? <button className="btn" onClick={() => edit((d) => { d.i++; })}>Exercice suivant <Ico name="next" /></button>
             : <button className="btn" disabled={pending} onClick={finish}>{pending ? "Enregistrement…" : "Terminer la séance"}</button>}
         </div>
         <div className="row" style={{ flexWrap: "nowrap", overflowX: "auto" }}>

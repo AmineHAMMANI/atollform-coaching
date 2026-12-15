@@ -6,6 +6,8 @@ import { Status } from "@/components/ui/Status";
 import { Confirm } from "@/components/ui/Confirm";
 import type { Exercise, Program, ProgramDay, ProgramItem } from "@/lib/types";
 import { deleteProgram, saveAsTemplate, saveProgram } from "../../actions";
+import { Ico } from "@/components/Ico";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 interface Props {
   program: Program;
@@ -56,7 +58,7 @@ export function ProgramEditor({ program, exercises, member }: Props) {
   return (
     <>
       <div className="row">
-        {member ? <Link className="btn g s" href={`/coach/membres/${member.id}`}>← Fiche de {member.name.split(" ")[0]}</Link> : <Link className="btn g s" href="/coach/programmes">← Programmes</Link>}
+        {member ? <Link className="btn g s" href={`/coach/membres/${member.id}`}><Ico name="back" />Fiche de {member.name.split(" ")[0]}</Link> : <Link className="btn g s" href="/coach/programmes"><Ico name="back" />Programmes</Link>}
         <span className="sm muted" aria-live="polite" style={{ marginLeft: "auto" }}>{pending ? "Enregistrement…" : dirty ? "Modifications en attente" : <Status state={state} />}</span>
       </div>
       <div className="card note sm">
@@ -74,8 +76,8 @@ export function ProgramEditor({ program, exercises, member }: Props) {
       ))}
 
       <div className="row">
-        <button className="btn g" disabled={p.days.length >= 7} onClick={() => update((x) => { x.days.push({ name: `Séance ${String.fromCharCode(65 + x.days.length)}`, items: [] }); })}>+ Ajouter une séance</button>
-        {member && <form action={saveAsTemplate.bind(null, p.id)}><button className="btn g">Enregistrer comme modèle</button></form>}
+        <button className="btn g" disabled={p.days.length >= 7} onClick={() => update((x) => { x.days.push({ name: `Séance ${String.fromCharCode(65 + x.days.length)}`, items: [] }); })}><Ico name="plus" />Ajouter une séance</button>
+        {member && <form action={saveAsTemplate.bind(null, p.id)}><SubmitButton className="btn g" pendingLabel="Un instant…">Enregistrer comme modèle</SubmitButton></form>}
         <button className="btn r" style={{ marginLeft: "auto" }} onClick={() => setAsk({ msg: "Supprimer ce programme ?", run: () => deleteProgram(p.id) })}>Supprimer le programme</button>
       </div>
       {ask && <Confirm message={ask.msg} label="Supprimer" onCancel={() => setAsk(null)} onConfirm={() => { ask.run(); setAsk(null); }} />}
@@ -104,9 +106,9 @@ function DayCard({ d, di, exercises, byId, day, onDelete }: {
                 <div className="row between">
                   <b>{ii + 1}. {ex?.name ?? "Exercice supprimé"}</b>
                   <div className="row">
-                    <button className="btn g s" aria-label="Monter" disabled={ii === 0} onClick={() => day(di, (x) => { [x.items[ii - 1], x.items[ii]] = [x.items[ii], x.items[ii - 1]]; })}>↑</button>
-                    <button className="btn g s" aria-label="Descendre" disabled={ii === d.items.length - 1} onClick={() => day(di, (x) => { [x.items[ii + 1], x.items[ii]] = [x.items[ii], x.items[ii + 1]]; })}>↓</button>
-                    <button className="btn g s" aria-label="Retirer" onClick={() => day(di, (x) => { x.items.splice(ii, 1); })}>✕</button>
+                    <button className="btn g s" aria-label="Monter" disabled={ii === 0} onClick={() => day(di, (x) => { [x.items[ii - 1], x.items[ii]] = [x.items[ii], x.items[ii - 1]]; })}><Ico name="up" /></button>
+                    <button className="btn g s" aria-label="Descendre" disabled={ii === d.items.length - 1} onClick={() => day(di, (x) => { [x.items[ii + 1], x.items[ii]] = [x.items[ii], x.items[ii + 1]]; })}><Ico name="down" /></button>
+                    <button className="btn g s" aria-label="Retirer" onClick={() => day(di, (x) => { x.items.splice(ii, 1); })}><Ico name="x" /></button>
                   </div>
                 </div>
                 <div className="f6" style={{ marginTop: 8 }}>
@@ -129,7 +131,7 @@ function DayCard({ d, di, exercises, byId, day, onDelete }: {
         <select value={pick} onChange={(e) => setPick(e.target.value)} style={{ maxWidth: 320 }} aria-label="Exercice à ajouter">
           {exercises.map((e) => <option key={e.id} value={e.id}>{e.name} — {e.muscle}</option>)}
         </select>
-        <button className="btn s" disabled={!pick} onClick={() => day(di, (x) => { x.items.push({ exerciseId: pick, sets: 3, reps: "10", rest: 90, kg: 0, tempo: "2-0-2", note: "" }); })}>+ Ajouter l&apos;exercice</button>
+        <button className="btn s" disabled={!pick} onClick={() => day(di, (x) => { x.items.push({ exerciseId: pick, sets: 3, reps: "10", rest: 90, kg: 0, tempo: "2-0-2", note: "" }); })}><Ico name="plus" />Ajouter l&apos;exercice</button>
       </div>
     </div>
   );

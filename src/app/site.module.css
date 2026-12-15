@@ -1,4 +1,4 @@
-.top { position: sticky; top: 0; z-index: 20; background: rgba(11, 11, 11, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top { position: sticky; top: 0; z-index: 20; padding-top: var(--safe-top); background: rgba(11, 11, 11, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .top :global(.wrap) { display: flex; align-items: center; gap: 16px; min-height: 68px; }
 .top nav { display: flex; gap: 18px; margin-left: auto; flex-wrap: wrap; align-items: center; }
 .lk { color: var(--cr); text-decoration: none; font-weight: 700; }

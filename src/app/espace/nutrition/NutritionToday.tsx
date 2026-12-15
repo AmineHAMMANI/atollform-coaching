@@ -2,6 +2,7 @@
 import { useOptimistic, useTransition } from "react";
 import type { Meal } from "@/lib/types";
 import { setWater, toggleMeal } from "../actions";
+import { Ico } from "@/components/Ico";
 
 export function NutritionToday({ meals, done, water }: { meals: Meal[]; done: number[]; water: number }) {
   const [, start] = useTransition();
@@ -20,8 +21,8 @@ export function NutritionToday({ meals, done, water }: { meals: Meal[]; done: nu
                   aria-pressed={ok}
                   aria-label={`${m.name} pris`}
                   onClick={() => start(async () => { setD(i); await toggleMeal(i); })}
-                  style={{ width: 44, height: 44, flex: "none", borderRadius: "50%", border: `2px solid ${ok ? "var(--ok)" : "var(--line)"}`, background: ok ? "var(--ok)" : "none", color: ok ? "#111" : undefined, fontWeight: 800 }}
-                >✓</button>
+                  style={{ width: 44, height: 44, flex: "none", display: "grid", placeItems: "center", borderRadius: "50%", border: `2px solid ${ok ? "var(--ok)" : "var(--line)"}`, background: ok ? "var(--ok)" : "none", color: ok ? "#111" : undefined, fontWeight: 800 }}
+                ><Ico name="check" /></button>
                 <div>
                   <b>{m.name}</b> <span className="sm muted">{m.time}</span>
                   <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{m.foods.split("\n").filter(Boolean).map((f, j) => <li key={j}>{f}</li>)}</ul>
@@ -37,7 +38,7 @@ export function NutritionToday({ meals, done, water }: { meals: Meal[]; done: nu
           {Array.from({ length: 10 }, (_, i) => (
             <button key={i} aria-label={`${i + 1} verre${i ? "s" : ""}`}
               onClick={() => start(async () => { const n = wt === i + 1 ? i : i + 1; setWt(n); await setWater(n); })}
-              style={{ width: 40, height: 48, borderRadius: "8px 8px 14px 14px", border: "2px solid var(--water)", background: i < wt ? "var(--water)" : "none" }} />
+              style={{ width: 44, height: 52, borderRadius: "8px 8px 14px 14px", border: "2px solid var(--water)", background: i < wt ? "var(--water)" : "none" }} />
           ))}
         </div>
         <p className="sm muted">1 verre = 25 cl</p>

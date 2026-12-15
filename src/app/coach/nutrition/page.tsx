@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { listMembers, listPlanTemplates } from "@/lib/data";
 import { createPlanTemplate } from "../actions";
+import { Ico } from "@/components/Ico";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata = { title: "Nutrition" };
 
@@ -25,7 +27,7 @@ export default async function Plans() {
       <div className="card">
         <div className="row between">
           <h2 style={{ margin: 0 }}>Modèles</h2>
-          <form action={createPlanTemplate}><button className="btn s">+ Nouveau modèle</button></form>
+          <form action={createPlanTemplate}><SubmitButton className="btn s" pendingLabel="Un instant…"><Ico name="plus" />Nouveau modèle</SubmitButton></form>
         </div>
         <div className="list">
           {templates.map((p) => (

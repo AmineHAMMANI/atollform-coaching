@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { coachStats, listMembers } from "@/lib/data";
 import { shortDate } from "@/lib/format";
+import { Ico } from "@/components/Ico";
 
 export const metadata = { title: "Coach" };
 
@@ -10,7 +11,7 @@ export default async function CoachHome() {
     <>
       <div className="row between">
         <h1 style={{ margin: 0 }}>Tableau de bord</h1>
-        <Link className="btn" href="/coach/membres/nouveau">+ Nouveau membre</Link>
+        <Link className="btn" href="/coach/membres/nouveau"><Ico name="plus" />Nouveau membre</Link>
       </div>
       <div className="stats">
         {[

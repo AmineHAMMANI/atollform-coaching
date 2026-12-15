@@ -1,7 +1,9 @@
-.chrono { position: sticky; top: 60px; z-index: 15; background: var(--y); color: #111; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-radius: 0 0 14px 14px; font-weight: 800; }
+.chrono { position: sticky; top: calc(var(--bar-h) + var(--safe-top)); z-index: 15; background: var(--y); color: #111; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-radius: 0 0 14px 14px; font-weight: 800; }
 .chrono .t { font-family: var(--font-title); font-size: 30px; line-height: 1; font-weight: 400; }
 .set { display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 52px; gap: 8px; align-items: center; padding: 6px 0; }
 .ck { width: 48px; height: 44px; border-radius: 10px; border: 2px solid var(--line); background: var(--bk); font-size: 20px; font-weight: 800; }
+.ck { display: grid; place-items: center; transition: background-color .15s var(--ease), border-color .15s var(--ease); }
+.ck svg { width: 22px; height: 22px; }
 .done .ck { background: var(--ok); border-color: var(--ok); color: #111; }
 .done input { opacity: .6; }
 .rest { position: fixed; inset: 0; z-index: 60; background: rgba(5, 5, 5, .94); display: grid; place-items: center; text-align: center; }

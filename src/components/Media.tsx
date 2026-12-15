@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Exercise } from "@/lib/types";
 
 /** Photo, GIF ou vidéo d'un exercice. Les vidéos tournent en boucle sans le son, comme un GIF. */
@@ -7,9 +8,12 @@ export function Media({ ex, square, label = true }: { ex?: Pick<Exercise, "media
       {ex?.mediaUrl ? (
         ex.mediaType === "video" ? (
           <video src={ex.mediaUrl} autoPlay muted loop playsInline preload="metadata" />
+        ) : ex.mediaUrl.startsWith("/") ? (
+          // Photos livrées avec le site : optimisées par Next (WebP/AVIF, tailles adaptées)
+          <Image src={ex.mediaUrl} alt="" fill sizes="(max-width: 720px) 100vw, 720px" style={{ objectFit: "cover" }} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={ex.mediaUrl} alt="" loading="lazy" />
+          <img src={ex.mediaUrl} alt="" loading="lazy" decoding="async" />
         )
       ) : (
         <>

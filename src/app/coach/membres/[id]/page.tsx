@@ -5,6 +5,7 @@ import { firstName, kg, shortDate } from "@/lib/format";
 import { WeightBars } from "@/components/WeightBars";
 import { OwnCard } from "./OwnCard";
 import { NoteForm, EditMember } from "./MemberForms";
+import { Ico } from "@/components/Ico";
 
 export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,7 +23,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const first = firstName(m.name);
   return (
     <>
-      <div><Link className="btn g s" href="/coach">← Membres</Link></div>
+      <div><Link className="btn g s" href="/coach"><Ico name="back" />Membres</Link></div>
       <div className="row">
         <div className="av" style={{ width: 60, height: 60, fontSize: 24 }}>{m.name[0]}</div>
         <div><h1 style={{ margin: 0 }}>{m.name}</h1><span className="muted">{[m.goal, m.level, m.email].filter(Boolean).join(" · ")}</span></div>

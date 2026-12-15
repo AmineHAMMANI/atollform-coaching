@@ -7,6 +7,7 @@ import { Status } from "@/components/ui/Status";
 import { Confirm } from "@/components/ui/Confirm";
 import { MUSCLES, type Exercise } from "@/lib/types";
 import { deleteExercise, saveExercise } from "../actions";
+import { Ico } from "@/components/Ico";
 
 const EMPTY: Exercise = { id: "", name: "", muscle: "Jambes", equipment: "", cues: "", mediaUrl: null, mediaType: null };
 
@@ -18,14 +19,14 @@ export function ExerciseLibrary({ exercises }: { exercises: Exercise[] }) {
     <>
       <div className="row between">
         <h1 style={{ margin: 0 }}>Exercices</h1>
-        <button className="btn" onClick={() => setEdit(EMPTY)}>+ Nouvel exercice</button>
+        <button className="btn" onClick={() => setEdit(EMPTY)}><Ico name="plus" />Nouvel exercice</button>
       </div>
       <p className="muted sm" style={{ margin: 0 }}>
         Photographiez ou filmez chaque machine de la salle : les vidéos tournent en boucle dans l&apos;appli du membre, comme un GIF.
       </p>
       <div className="row">
         {["", ...MUSCLES].map((m) => (
-          <button key={m} className={`btn s${filter === m ? "" : " g"}`} onClick={() => setFilter(m)}>{m || "Tous"}</button>
+          <button key={m} aria-pressed={filter === m} className={`btn s${filter === m ? "" : " g"}`} onClick={() => setFilter(m)}>{m || "Tous"}</button>
         ))}
       </div>
       <div className="exg">

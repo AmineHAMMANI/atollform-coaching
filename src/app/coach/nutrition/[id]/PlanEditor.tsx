@@ -5,6 +5,7 @@ import { Status } from "@/components/ui/Status";
 import { Confirm } from "@/components/ui/Confirm";
 import type { NutritionPlan } from "@/lib/types";
 import { deletePlan, savePlan } from "../../actions";
+import { Ico } from "@/components/Ico";
 
 const MACROS: [keyof NutritionPlan, string][] = [["kcal", "Calories"], ["protein", "Protéines (g)"], ["carbs", "Glucides (g)"], ["fat", "Lipides (g)"]];
 
@@ -34,7 +35,7 @@ export function PlanEditor({ plan, member }: { plan: NutritionPlan; member: { id
   return (
     <>
       <div className="row">
-        {member ? <Link className="btn g s" href={`/coach/membres/${member.id}`}>← Fiche de {member.name.split(" ")[0]}</Link> : <Link className="btn g s" href="/coach/nutrition">← Plans</Link>}
+        {member ? <Link className="btn g s" href={`/coach/membres/${member.id}`}><Ico name="back" />Fiche de {member.name.split(" ")[0]}</Link> : <Link className="btn g s" href="/coach/nutrition"><Ico name="back" />Plans</Link>}
         <span className="sm muted" aria-live="polite" style={{ marginLeft: "auto" }}>{pending ? "Enregistrement…" : dirty ? "Modifications en attente" : <Status state={state} />}</span>
       </div>
       <div className="card note sm">{member ? <>Plan alimentaire personnel de <b>{member.name}</b>. Les changements ne concernent que ce membre.</> : "Modèle : le modifier ne change pas les plans déjà donnés aux membres."}</div>
@@ -59,7 +60,7 @@ export function PlanEditor({ plan, member }: { plan: NutritionPlan; member: { id
         </div>
       ))}
       <div className="row">
-        <button className="btn g" disabled={p.meals.length >= 10} onClick={() => update((x) => { x.meals.push({ name: "Repas", time: "", foods: "" }); })}>+ Ajouter un repas</button>
+        <button className="btn g" disabled={p.meals.length >= 10} onClick={() => update((x) => { x.meals.push({ name: "Repas", time: "", foods: "" }); })}><Ico name="plus" />Ajouter un repas</button>
         <button className="btn r" style={{ marginLeft: "auto" }} onClick={() => setAsk(true)}>Supprimer le plan</button>
       </div>
       {ask && <Confirm message="Supprimer ce plan alimentaire ?" label="Supprimer" onCancel={() => setAsk(false)} onConfirm={() => deletePlan(p.id)} />}
