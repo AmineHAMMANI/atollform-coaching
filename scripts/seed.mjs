@@ -42,9 +42,12 @@ const EX = [
   ["Gainage planche", "Abdos", "Tapis", "Corps aligné, serrer abdos et fessiers, respirer."],
   ["Vélo elliptique", "Cardio", "Elliptique", "Rythme modéré, pouvoir parler pendant l'effort."],
 ];
+// Photos de démo livrées dans public/demo (à remplacer par les vraies photos des machines de la salle)
+const PHOTOS = { "Presse à cuisses": "presse-a-cuisses", "Squat barre": "squat-barre", "Leg curl allongé": "leg-curl", "Leg extension": "leg-extension", "Développé couché": "developpe-couche" };
 const ids = {};
 for (const [name, muscle, equipment, cues] of EX) {
-  const [r] = await q("INSERT INTO exercises (name, muscle, equipment, cues) VALUES ($1,$2,$3,$4) RETURNING id", [name, muscle, equipment, cues]);
+  const photo = PHOTOS[name] ? `/demo/${PHOTOS[name]}.jpg` : null;
+  const [r] = await q("INSERT INTO exercises (name, muscle, equipment, cues, media_url, media_type) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id", [name, muscle, equipment, cues, photo, photo ? "image" : null]);
   ids[name] = r.id;
 }
 const it = (n, sets, reps, rest, kg, note = "") => ({ exerciseId: ids[n], sets, reps, rest, kg, tempo: "2-0-2", note });
