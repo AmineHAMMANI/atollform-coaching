@@ -137,7 +137,8 @@ const exerciseSchema = z.object({
   muscle: z.string().refine((m) => (MUSCLES as readonly string[]).includes(m), "Groupe musculaire invalide."),
   equipment: z.string().trim().max(80),
   cues: z.string().trim().max(1000),
-  mediaUrl: z.string().url().nullable(),
+  // Photo envoyée sur Vercel Blob (https) ou photo de démo livrée avec le site (/demo/...)
+  mediaUrl: z.string().max(1000).refine((v) => /^https:\/\//.test(v) || /^\/demo\/[\w.-]+$/.test(v), "Média invalide.").nullable(),
   mediaType: z.enum(["image", "video"]).nullable(),
 });
 
