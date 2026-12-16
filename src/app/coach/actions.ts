@@ -7,10 +7,13 @@ import { requireCoach } from "@/lib/auth/session";
 import { hashPassword } from "@/lib/auth/password";
 import { firstName } from "@/lib/format";
 import { MUSCLES } from "@/lib/types";
+import { addMonths } from "@/lib/access";
+import { todayParis } from "@/lib/format";
 
 // Toutes les écritures de l'espace coach. Chaque action revérifie que l'appelant est coach.
 
 const uuid = z.string().uuid();
+const dayRe = /^\d{4}-\d{2}-\d{2}$/;
 type Result = { error?: string; ok?: string };
 
 // ─── Membres ───
@@ -30,11 +33,13 @@ export async function createMember(_: Result | undefined, form: FormData): Promi
   const password = String(form.get("password") ?? "");
   if (password.length < 8) return { error: "Mot de passe provisoire : 8 caractères minimum." };
   const m = parsed.data;
+  const endRaw = String(form.get("subscriptionEnd") ?? "").trim();
+  if (endRaw && !dayRe.test(endRaw)) return { error: "Date de fin d'abonnement invalide." };
   const exists = await first(sql()`SELECT 1 FROM users WHERE email = ${m.email}`);
   if (exists) return { error: "Un compte existe déjà avec cet e-mail." };
   const row = await first<{ id: string }>(sql()`
-    INSERT INTO users (email, password_hash, name, phone, goal, level)
-    VALUES (${m.email}, ${await hashPassword(password)}, ${m.name}, ${m.phone || null}, ${m.goal}, ${m.level})
+    INSERT INTO users (email, password_hash, name, phone, goal, level, subscription_end)
+    VALUES (${m.email}, ${await hashPassword(password)}, ${m.name}, ${m.phone || null}, ${m.goal}, ${m.level}, ${endRaw || null})
     RETURNING id`);
   revalidatePath("/coach");
   redirect(`/coach/membres/${row!.id}`);
@@ -69,6 +74,39 @@ export async function saveNote(id: string, note: string): Promise<Result> {
   await sql()`UPDATE users SET coach_note = ${note.slice(0, 1000)} WHERE id = ${id} AND role = 'member'`;
   revalidatePath(`/coach/membres/${id}`);
   return { ok: "Message enregistré." };
+}
+
+// ─── Abonnement et accès ───
+
+
+/** Fixe la date de fin d'abonnement (null = sans date de fin). Le membre garde l'accès jusqu'à la fin de ce jour. */
+export async function setSubscriptionEnd(id: string, end: string | null): Promise<Result> {
+  await requireCoach();
+  if (end !== null && (!dayRe.test(end) || Number.isNaN(Date.parse(end)))) return { error: "Date invalide." };
+  await sql()`UPDATE users SET subscription_end = ${end} WHERE id = ${id} AND role = 'member'`;
+  revalidatePath(`/coach/membres/${id}`);
+  revalidatePath("/coach");
+  return { ok: end ? "Date de fin enregistrée." : "Abonnement sans date de fin." };
+}
+
+/** Prolonge de N mois à partir de la date de fin si elle est à venir, sinon à partir d'aujourd'hui. */
+export async function extendSubscription(id: string, months: number): Promise<Result> {
+  await requireCoach();
+  if (![1, 3, 6, 12].includes(months)) return { error: "Durée invalide." };
+  const row = await first<{ end: string | null }>(sql()`SELECT to_char(subscription_end, 'YYYY-MM-DD') AS end FROM users WHERE id = ${id} AND role = 'member'`);
+  if (!row) return { error: "Membre introuvable." };
+  const today = todayParis();
+  const from = row.end && row.end >= today ? row.end : today;
+  return setSubscriptionEnd(id, addMonths(from, months));
+}
+
+/** Désactive (connexion refusée, session coupée) ou réactive le compte d'un membre. */
+export async function setAccountDisabled(id: string, disabled: boolean): Promise<Result> {
+  await requireCoach();
+  await sql()`UPDATE users SET disabled_at = ${disabled ? new Date().toISOString() : null} WHERE id = ${id} AND role = 'member'`;
+  revalidatePath(`/coach/membres/${id}`);
+  revalidatePath("/coach");
+  return { ok: disabled ? "Compte désactivé : le membre ne peut plus se connecter." : "Compte réactivé." };
 }
 
 /**

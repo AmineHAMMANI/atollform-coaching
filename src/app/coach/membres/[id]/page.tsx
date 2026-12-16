@@ -4,6 +4,8 @@ import { getMember, getPlan, getProgram, listPlanTemplates, listTemplates, membe
 import { firstName, kg, shortDate } from "@/lib/format";
 import { WeightBars } from "@/components/WeightBars";
 import { OwnCard } from "./OwnCard";
+import { AccessCard } from "./AccessCard";
+import { memberAccess } from "@/lib/access";
 import { NoteForm, EditMember } from "./MemberForms";
 import { Ico } from "@/components/Ico";
 
@@ -28,6 +30,8 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         <div className="av" style={{ width: 60, height: 60, fontSize: 24 }}>{m.name[0]}</div>
         <div><h1 style={{ margin: 0 }}>{m.name}</h1><span className="muted">{[m.goal, m.level, m.email].filter(Boolean).join(" · ")}</span></div>
       </div>
+
+      <AccessCard id={id} name={m.name} end={m.subscriptionEnd} access={memberAccess(m)} endLabel={m.subscriptionEnd ? shortDate(m.subscriptionEnd) : null} />
 
       <div className="cols">
         <OwnCard

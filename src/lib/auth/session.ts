@@ -18,9 +18,9 @@ export async function currentUser(): Promise<SessionUser | null> {
   if (!token) return null;
   const claims = await verifyToken(token, jwtSecret(), "web");
   if (!claims) return null;
-  // Le rôle est relu en base à chaque requête : un compte supprimé ou rétrogradé perd l'accès tout de suite.
+  // Le rôle est relu en base à chaque requête : un compte supprimé, désactivé ou rétrogradé perd l'accès tout de suite.
   return first<SessionUser>(
-    sql()`SELECT id, email, name, role FROM users WHERE id = ${claims.sub} AND deleted_at IS NULL`
+    sql()`SELECT id, email, name, role FROM users WHERE id = ${claims.sub} AND deleted_at IS NULL AND disabled_at IS NULL`
   );
 }
 

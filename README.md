@@ -4,7 +4,9 @@ Site vitrine + espace coach (admin) + appli membre pour la salle **Atoll Form Pa
 
 - **Coach** (`/coach`) : fiches membres, **programme personnel par membre** (séries, répétitions, repos, charge, tempo, note), **plan alimentaire personnel par membre** (macros, repas, aliments), modèles réutilisables, bibliothèque d'exercices avec **photos / GIF / vidéos des machines** (filmées au téléphone, lues en boucle comme un GIF), historique des séances et du poids.
 - **Membre** (`/espace`) : prochaine séance, séance guidée (chrono, démo en boucle, saisie des charges, minuteur de repos, reprise après fermeture), alimentation du jour (repas cochés, eau), progrès (poids, records, historique). Installable sur l'écran d'accueil du téléphone (PWA).
-- **Site** (`/`) : présentation du coaching, tarifs, contact.
+- **Site** (`/`) : présentation du coaching, tarifs, contact, bouton **Boutique** vers le site de la salle (`NEXT_PUBLIC_BOUTIQUE_URL`).
+- **Abonnements** : le coach fixe la date de fin d'abonnement de chaque membre (+1/3/6/12 mois, ou sans date de fin). Abonnement expiré : séance et alimentation en pause côté membre (pages et écritures bloquées côté serveur), progrès toujours visibles. Le coach peut aussi **désactiver un compte** : connexion refusée et session coupée immédiatement, données conservées, réactivation en un clic.
+- **Sécurité** : 8 échecs de connexion en 15 min bloquent l'adresse e-mail 15 min.
 
 ## Stack
 

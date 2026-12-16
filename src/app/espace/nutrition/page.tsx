@@ -2,12 +2,15 @@ import { requireMember } from "@/lib/auth/session";
 import { getMember, getPlan, nutritionDay } from "@/lib/data";
 import { todayParis } from "@/lib/format";
 import { NutritionToday } from "./NutritionToday";
+import { Locked } from "@/components/Locked";
+import { memberAccess } from "@/lib/access";
 
 export const metadata = { title: "Nutrition" };
 
 export default async function MemberNutrition() {
   const user = await requireMember();
   const member = await getMember(user.id);
+  if (member && !memberAccess(member).active) return <Locked what="Nutrition" end={member.subscriptionEnd} />;
   const plan = member?.nutritionId ? await getPlan(member.nutritionId) : null;
   if (!plan)
     return <main className="wrap page"><h1>Nutrition</h1><p className="muted">Ton coach n&apos;a pas encore créé ton plan alimentaire.</p></main>;

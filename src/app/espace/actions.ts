@@ -5,6 +5,7 @@ import { sql, first } from "@/lib/db";
 import { requireMember } from "@/lib/auth/session";
 import { todayParis } from "@/lib/format";
 import type { ProgramDay } from "@/lib/types";
+import { hasActiveSubscription } from "@/lib/member";
 
 const finishSchema = z.object({
   programId: z.string().uuid(),
@@ -17,6 +18,7 @@ export async function finishWorkout(input: z.input<typeof finishSchema>): Promis
   const user = await requireMember();
   const parsed = finishSchema.safeParse(input);
   if (!parsed.success) return { error: "Séance invalide." };
+  if (!(await hasActiveSubscription(user.id))) return { error: "Ton abonnement est terminé : la séance ne peut pas être enregistrée. Contacte la salle." };
   const w = parsed.data;
   // Le programme doit être celui du membre
   const program = await first<{ days: ProgramDay[] }>(sql()`SELECT days FROM programs WHERE id = ${w.programId} AND member_id = ${user.id}`);
@@ -37,6 +39,7 @@ export async function finishWorkout(input: z.input<typeof finishSchema>): Promis
 export async function toggleMeal(index: number) {
   const user = await requireMember();
   if (!Number.isInteger(index) || index < 0 || index > 20) return;
+  if (!(await hasActiveSubscription(user.id))) return;
   const day = todayParis();
   await sql()`
     INSERT INTO nutrition_days (member_id, day, meals_done) VALUES (${user.id}, ${day}, ARRAY[${index}]::int[])
@@ -49,6 +52,7 @@ export async function toggleMeal(index: number) {
 export async function setWater(glasses: number) {
   const user = await requireMember();
   const n = Math.max(0, Math.min(20, Math.round(glasses)));
+  if (!(await hasActiveSubscription(user.id))) return;
   await sql()`
     INSERT INTO nutrition_days (member_id, day, water) VALUES (${user.id}, ${todayParis()}, ${n})
     ON CONFLICT (member_id, day) DO UPDATE SET water = ${n}`;

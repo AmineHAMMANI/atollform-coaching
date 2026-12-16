@@ -5,6 +5,13 @@ import type { Exercise, Member, NutritionPlan, Program, WorkoutLog } from "@/lib
 
 type R = Record<string, any>;
 
+/** Colonne SQL `date` → "YYYY-MM-DD" (le driver peut renvoyer une chaîne ou une Date à minuit local). */
+function dayString(v: unknown): string | null {
+  if (!v) return null;
+  if (v instanceof Date) return `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, "0")}-${String(v.getDate()).padStart(2, "0")}`;
+  return String(v).slice(0, 10);
+}
+
 const toExercise = (r: R): Exercise => ({
   id: r.id,
   name: r.name,
@@ -43,6 +50,8 @@ const toMember = (r: R): Member => ({
   coachNote: r.coach_note,
   programId: r.program_id,
   nutritionId: r.nutrition_id,
+  subscriptionEnd: dayString(r.subscription_end),
+  disabled: !!r.disabled_at,
 });
 const toLog = (r: R): WorkoutLog => ({
   id: r.id,
@@ -145,10 +154,13 @@ export async function personalBests(memberId: string): Promise<{ name: string; k
 }
 
 export async function coachStats() {
-  return first<{ members: number; with_program: number; workouts_7d: number; exercises: number; without_media: number }>(sql()`
+  return first<{ members: number; with_program: number; workouts_7d: number; exercises: number; without_media: number; expired: number; disabled: number }>(sql()`
     SELECT (SELECT count(*)::int FROM users WHERE role = 'member' AND deleted_at IS NULL) AS members,
            (SELECT count(*)::int FROM users WHERE role = 'member' AND deleted_at IS NULL AND program_id IS NOT NULL) AS with_program,
            (SELECT count(*)::int FROM workout_logs WHERE finished_at > now() - interval '7 days') AS workouts_7d,
            (SELECT count(*)::int FROM exercises) AS exercises,
-           (SELECT count(*)::int FROM exercises WHERE media_url IS NULL) AS without_media`);
+           (SELECT count(*)::int FROM exercises WHERE media_url IS NULL) AS without_media,
+           (SELECT count(*)::int FROM users WHERE role = 'member' AND deleted_at IS NULL AND disabled_at IS NULL
+              AND subscription_end < (now() AT TIME ZONE 'Europe/Paris')::date) AS expired,
+           (SELECT count(*)::int FROM users WHERE role = 'member' AND deleted_at IS NULL AND disabled_at IS NOT NULL) AS disabled`);
 }

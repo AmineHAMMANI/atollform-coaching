@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./site.module.css";
+import { BOUTIQUE_URL } from "@/lib/config";
 
 const OFFERS = [
   { name: "Formule Classique", price: "34,90 €", unit: "/mois · engagement 12 mois", items: ["Musculation et cardio", "Accès illimité 7j/7 de 6h à 23h", "Cours collectifs en option : +10 €/mois"] },
@@ -26,6 +27,7 @@ export default function Home() {
             <a className={styles.lk} href="#coaching">Coaching</a>
             <a className={styles.lk} href="#tarifs">Tarifs</a>
             <a className={styles.lk} href="#contact">Contact</a>
+            <a className="btn g s" href={BOUTIQUE_URL} target="_blank" rel="noopener noreferrer">Boutique</a>
             <Link className="btn s" href="/connexion">Espace membre</Link>
           </nav>
         </div>
@@ -93,7 +95,7 @@ export default function Home() {
           <div><Image src="/logo.png" alt="" width={123} height={70} /><p className="muted sm">Salle de musculation et cardio à Vitrolles.</p></div>
           <div><h3>Adresse</h3>11 rue de Madrid<br />13127 Vitrolles</div>
           <div><h3>Horaires</h3>7j/7 · 6h – 23h<br />Tél. <a href="tel:+33442064948">04 42 06 49 48</a></div>
-          <div><h3>Suivez-nous</h3><a href="https://www.instagram.com/atollformpark_vitrolles/">Instagram @atollformpark_vitrolles</a></div>
+          <div><h3>Suivez-nous</h3><a href="https://www.instagram.com/atollformpark_vitrolles/">Instagram @atollformpark_vitrolles</a><br /><a href={BOUTIQUE_URL} target="_blank" rel="noopener noreferrer">Boutique et site de la salle</a></div>
         </div>
       </footer>
     </>

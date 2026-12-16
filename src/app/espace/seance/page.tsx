@@ -2,13 +2,15 @@ import Link from "next/link";
 import { requireMember } from "@/lib/auth/session";
 import { estimateMinutes, exerciseMap, myProgram } from "@/lib/member";
 import { Workout } from "./Workout";
+import { Locked } from "@/components/Locked";
 
 export const metadata = { title: "Séance" };
 
 export default async function SessionPage({ searchParams }: { searchParams: Promise<{ jour?: string }> }) {
   const user = await requireMember();
   const { jour } = await searchParams;
-  const [{ program }, ex] = await Promise.all([myProgram(user.id), exerciseMap()]);
+  const [{ program, member, access }, ex] = await Promise.all([myProgram(user.id), exerciseMap()]);
+  if (!access.active) return <Locked what="Séance" end={member?.subscriptionEnd ?? null} />;
   if (!program || !program.days.length)
     return <main className="wrap page"><h1>Séance</h1><p className="muted">Ton coach n&apos;a pas encore créé ton programme.</p></main>;
   const index = jour === undefined ? -1 : Number(jour);

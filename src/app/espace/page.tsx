@@ -2,22 +2,36 @@ import Link from "next/link";
 import { requireMember } from "@/lib/auth/session";
 import { memberLogs, memberWeights } from "@/lib/data";
 import { estimateMinutes, exerciseMap, myProgram } from "@/lib/member";
-import { firstName } from "@/lib/format";
+import { firstName, shortDate } from "@/lib/format";
 
 export const metadata = { title: "Accueil" };
 
 export default async function MemberHome() {
   const user = await requireMember();
-  const [{ member, program, next }, ex, logs, weights] = await Promise.all([myProgram(user.id), exerciseMap(), memberLogs(user.id, 200), memberWeights(user.id)]);
+  const [{ member, program, next, access }, ex, logs, weights] = await Promise.all([myProgram(user.id), exerciseMap(), memberLogs(user.id, 200), memberWeights(user.id)]);
   const month = logs.filter((l) => Date.now() - new Date(l.finishedAt).getTime() < 30 * 864e5).length;
   const day = program?.days[next];
   return (
     <main className="wrap page">
       <h1>Salut {firstName(user.name)} !</h1>
+      {access.active && access.daysLeft !== null && access.daysLeft <= 7 && (
+        <div className="card note sm" role="status">
+          {access.daysLeft === 0 ? "Ton abonnement se termine ce soir." : `Ton abonnement se termine dans ${access.daysLeft} jour${access.daysLeft > 1 ? "s" : ""} (${shortDate(member!.subscriptionEnd!)}).`} Pense à le renouveler à l&apos;accueil.
+        </div>
+      )}
       {member?.coachNote && (
         <div className="card note"><span className="sm muted">Message de ton coach</span><p style={{ margin: "4px 0 0", fontSize: 18 }}>{member.coachNote}</p></div>
       )}
-      {program && day ? (
+      {!access.active ? (
+        <div className="card note grid" role="status">
+          <h2 style={{ margin: 0 }}>Abonnement terminé</h2>
+          <p style={{ margin: 0 }}>
+            {member?.subscriptionEnd ? `Depuis le ${shortDate(member.subscriptionEnd)}, ta` : "Ton abonnement n'est plus actif : ta"} séance et ton plan
+            alimentaire sont en pause jusqu&apos;au renouvellement. Tes progrès restent consultables.
+          </p>
+          <div className="row"><a className="btn" href="tel:+33442064948">Appeler la salle</a><Link className="btn g" href="/espace/progres">Mes progrès</Link></div>
+        </div>
+      ) : program && day ? (
         <>
           <div className="card y grid">
             <span className="sm" style={{ fontWeight: 700 }}>Prochaine séance · {program.name}</span>

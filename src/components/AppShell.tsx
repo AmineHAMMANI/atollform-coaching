@@ -5,7 +5,7 @@ import { NavLinks } from "./NavLinks";
 import { logout } from "@/app/connexion/actions";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 
-export function AppShell({ who, home, tabs, children }: { who: string; home: string; tabs: { href: string; label: string; icon: IconName }[]; children: React.ReactNode }) {
+export function AppShell({ who, home, tabs, children }: { who: string; home: string; tabs: { href: string; label: string; icon: IconName; external?: boolean }[]; children: React.ReactNode }) {
   return (
     <div>
       <header className="bar">

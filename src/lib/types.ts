@@ -61,6 +61,10 @@ export interface Member {
   coachNote: string;
   programId: string | null;
   nutritionId: string | null;
+  /** YYYY-MM-DD ; null = abonnement sans date de fin */
+  subscriptionEnd: string | null;
+  /** compte désactivé par le coach */
+  disabled: boolean;
 }
 
 export interface LoggedSet {
